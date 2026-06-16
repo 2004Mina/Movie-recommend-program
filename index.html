@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="사용자의 취향에 맞는 영화를 추천해 주는 맞춤형 시네마 추천 서비스입니다. 장르별 무작위 추천, 즐겨찾기 저장 기능 등을 제공합니다.">
+  <meta name="keywords" content="영화 추천, 영화, 장르 추천, 즐겨찾기, 영화 줄거리, 영화 추천 이유">
+  <meta name="author" content="Antigravity">
+  <title>CineSuggest | 나만의 맞춤 영화 추천 프로그램</title>
+  
+  <!-- Font Setup: Outfit for numbers/English, Noto Sans KR for Korean -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Decorative Glowing Background Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="app-container">
+    <!-- Main Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-emoji">🎬</span>
+        <span class="logo-text">Cine<span class="accent">Suggest</span></span>
+      </div>
+      <p class="app-tagline">당신의 취향을 저격하는 인생 영화 추천</p>
+    </header>
+
+    <main class="app-card">
+      
+      <!-- ================= 1. WELCOME SCREEN ================= -->
+      <section id="welcome-screen" class="view-screen active">
+        <div class="screen-icon">🍿</div>
+        <h1 class="screen-title">반가워요!</h1>
+        <p class="screen-desc">당신만을 위한 맞춤형 영화를 추천해 드립니다.<br>먼저 이름을 알려주세요.</p>
+        
+        <div class="form-group">
+          <label for="username-input" class="form-label">사용자 이름</label>
+          <div class="input-wrapper">
+            <span class="input-icon">👤</span>
+            <input type="text" id="username-input" class="form-input" placeholder="이름을 입력하세요 (예: 홍길동)" maxlength="15" autocomplete="off" required>
+          </div>
+        </div>
+
+        <button type="button" id="start-btn" class="btn btn-primary btn-block" disabled>
+          <span>영화 탐색 시작하기 🚀</span>
+        </button>
+      </section>
+
+      <!-- ================= 2. GENRE SELECTION SCREEN ================= -->
+      <section id="genre-screen" class="view-screen">
+        <h1 class="screen-title">안녕하세요, <span id="user-greeting-name" class="accent-text">사용자</span>님! 👋</h1>
+        <p class="screen-desc">오늘 어떤 분위기의 영화를 감상하고 싶으신가요?<br>선호하는 장르를 선택해 주세요.</p>
+        
+        <div class="genre-grid">
+          <button type="button" class="genre-card" data-genre="action">
+            <span class="genre-emoji">💥</span>
+            <span class="genre-title">액션 (Action)</span>
+            <span class="genre-desc">긴장감 넘치는 폭발적인 액션</span>
+          </button>
+          
+          <button type="button" class="genre-card" data-genre="romance">
+            <span class="genre-emoji">💖</span>
+            <span class="genre-title">로맨스 (Romance)</span>
+            <span class="genre-desc">달콤하고 애절한 사랑 이야기</span>
+          </button>
+          
+          <button type="button" class="genre-card" data-genre="comedy">
+            <span class="genre-emoji">🤭</span>
+            <span class="genre-title">코미디 (Comedy)</span>
+            <span class="genre-desc">유쾌하게 웃으며 힐링하는 시간</span>
+          </button>
+          
+          <button type="button" class="genre-card" data-genre="horror">
+            <span class="genre-emoji">👻</span>
+            <span class="genre-title">공포 (Horror)</span>
+            <span class="genre-desc">소름 돋는 극강의 서스펜스와 스릴</span>
+          </button>
+          
+          <button type="button" class="genre-card" data-genre="animation">
+            <span class="genre-emoji">🧸</span>
+            <span class="genre-title">애니메이션 (Animation)</span>
+            <span class="genre-desc">상상력이 빛나는 감동 모험극</span>
+          </button>
+          
+          <button type="button" class="genre-card" data-genre="sf">
+            <span class="genre-emoji">🚀</span>
+            <span class="genre-title">SF (Sci-Fi)</span>
+            <span class="genre-desc">경이로운 미지의 우주와 미래 과학</span>
+          </button>
+        </div>
+
+        <div class="favorites-bar">
+          <div class="favorites-info">
+            <span class="fav-count-badge">❤️ 즐겨찾기 보관함: <span id="fav-count">0</span>개</span>
+          </div>
+          <button type="button" id="btn-go-favorites" class="btn btn-secondary btn-sm" disabled>
+            즐겨찾기 목록 확인 📁
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 3. RECOMMENDATION SCREEN ================= -->
+      <section id="recommend-screen" class="view-screen">
+        <div class="recommend-header">
+          <span class="recommend-badge">💡 오늘의 추천 영화</span>
+          <h2 class="screen-title" style="margin-top: 0.5rem;">마음에 드시나요?</h2>
+        </div>
+
+        <!-- Movie Detail Card -->
+        <div class="movie-card">
+          <div class="movie-header">
+            <span id="movie-genre-badge" class="movie-badge">장르</span>
+            <h3 id="movie-title">영화 제목</h3>
+          </div>
+          
+          <div class="movie-body">
+            <div class="info-section">
+              <h4 class="section-label">🎬 간단한 줄거리</h4>
+              <p id="movie-plot" class="section-content">영화 줄거리가 여기에 들어갑니다.</p>
+            </div>
+            
+            <div class="info-section highlight">
+              <h4 class="section-label">✨ 추천 이유</h4>
+              <p id="movie-reason" class="section-content">이 영화를 추천하는 특별한 이유가 여기에 들어갑니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons-group">
+          <div class="feedback-buttons">
+            <button type="button" id="btn-satisfy-save" class="btn btn-success flex-1">
+              <span>😍 만족해요! (즐겨찾기 저장)</span>
+            </button>
+            <button type="button" id="btn-unsatisfy-retry" class="btn btn-danger flex-1">
+              <span>❌ 별로예요, 다른 영화 추천받기</span>
+            </button>
+          </div>
+          
+          <div class="navigation-buttons">
+            <button type="button" id="btn-change-genre" class="btn btn-outline flex-1">
+              <span>📁 다른 장르 선택</span>
+            </button>
+            <button type="button" id="btn-finish-program" class="btn btn-secondary flex-1">
+              <span>🚪 프로그램 종료</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. END SCREEN (SUMMARY) ================= -->
+      <section id="end-screen" class="view-screen">
+        <div class="screen-icon">🎬</div>
+        <h1 class="screen-title"><span id="user-final-name" class="accent-text">사용자</span>님의 영화 보관함 🍿</h1>
+        <p class="screen-desc">추천을 통해 저장하신 즐겨찾기 영화 목록입니다.<br>즐거운 관람 시간 되세요!</p>
+
+        <!-- Favorites List -->
+        <div id="favorites-list-container" class="favorites-list-container">
+          <!-- Dynamically inserted favorite movie items -->
+        </div>
+
+        <!-- Restart Button -->
+        <button type="button" id="btn-restart" class="btn btn-primary btn-block">
+          <span>새로운 탐색 시작하기 🔄</span>
+        </button>
+      </section>
+      
+    </main>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 CineSuggest. Developed with ❤️ by Antigravity</p>
+    </footer>
+  </div>
+
+  <!-- App JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
